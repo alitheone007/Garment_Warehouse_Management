@@ -1,0 +1,33 @@
+{
+  "name": "garments-inventory-backend",
+  "version": "1.0.0",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "seed": "node src/seeds/seed.js",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push"
+  },
+  "dependencies": {
+    "@faker-js/faker": "*",
+    "@prisma/client": "5.22.0",
+    "bcryptjs": "*",
+    "cors": "*",
+    "dotenv": "*",
+    "express": "*",
+    "jsonwebtoken": "*",
+    "morgan": "*",
+    "multer": "*",
+    "pino": "*",
+    "pino-http": "*",
+    "swagger-jsdoc": "*",
+    "swagger-ui-express": "*",
+    "zod": "*"
+  },
+  "devDependencies": {
+    "nodemon": "*",
+    "prisma": "5.22.0"
+  }
+}

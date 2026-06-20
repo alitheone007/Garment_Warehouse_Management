@@ -1,89 +1,118 @@
-from fastapi import FastAPI, APIRouter
-from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
+# FastAPI proxy that runs the Express (Node.js + Prisma + MySQL) backend as a child
+# process and forwards all requests to it. Required because supervisor is read-only
+# and must run "uvicorn server:app --host 0.0.0.0 --port 8001".
 import os
-import logging
+import subprocess
+import time
+import atexit
+import socket
+import httpx
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import StreamingResponse, PlainTextResponse
+from starlette.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
-from datetime import datetime, timezone
+
+EXPRESS_DIR = Path("/app/backend-node")
+EXPRESS_PORT = int(os.environ.get("EXPRESS_PORT", "3001"))
+EXPRESS_URL = f"http://127.0.0.1:{EXPRESS_PORT}"
+
+_process: subprocess.Popen | None = None
 
 
-ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
-
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
-
-# Create the main app without a prefix
-app = FastAPI()
-
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
+def _port_open(host: str, port: int) -> bool:
+    try:
+        with socket.create_connection((host, port), timeout=0.5):
+            return True
+    except OSError:
+        return False
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+def _start_express():
+    global _process
+    if _port_open("127.0.0.1", EXPRESS_PORT):
+        print(f"[proxy] Express already running on :{EXPRESS_PORT}")
+        return
+    print(f"[proxy] Starting Express backend in {EXPRESS_DIR} ...")
+    _process = subprocess.Popen(
+        ["node", "src/server.js"],
+        cwd=str(EXPRESS_DIR),
+        env={**os.environ, "PORT": str(EXPRESS_PORT)},
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    # wait for readiness
+    for _ in range(60):
+        if _port_open("127.0.0.1", EXPRESS_PORT):
+            print(f"[proxy] Express up on :{EXPRESS_PORT}")
+            return
+        time.sleep(0.5)
+    print("[proxy] WARNING: Express did not come up in time")
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+def _stop_express():
+    global _process
+    if _process and _process.poll() is None:
+        _process.terminate()
+        try:
+            _process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            _process.kill()
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+atexit.register(_stop_express)
 
-# Include the router in the main app
-app.include_router(api_router)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    _start_express()
+    app.state.client = httpx.AsyncClient(base_url=EXPRESS_URL, timeout=60.0)
+    try:
+        yield
+    finally:
+        await app.state.client.aclose()
+        _stop_express()
+
+
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
-@app.on_event("shutdown")
-async def shutdown_db_client():
-    client.close()
+@app.get("/api/proxy/status")
+async def proxy_status():
+    return {"express_running": _port_open("127.0.0.1", EXPRESS_PORT), "express_url": EXPRESS_URL}
+
+
+async def _proxy(request: Request, path: str) -> Response:
+    client: httpx.AsyncClient = request.app.state.client
+    url = f"/api/{path}" if path else "/api"
+    method = request.method
+    headers = {k: v for k, v in request.headers.items()
+               if k.lower() not in ("host", "content-length", "connection")}
+    body = await request.body()
+    params = dict(request.query_params)
+    try:
+        upstream = await client.request(method, url, content=body, headers=headers, params=params)
+    except httpx.ConnectError:
+        return PlainTextResponse("Upstream backend not reachable", status_code=502)
+    # Pass-through
+    excluded = {"content-encoding", "transfer-encoding", "connection", "content-length"}
+    resp_headers = {k: v for k, v in upstream.headers.items() if k.lower() not in excluded}
+    return Response(content=upstream.content, status_code=upstream.status_code, headers=resp_headers)
+
+
+@app.api_route("/api", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+async def root_api(request: Request):
+    return await _proxy(request, "")
+
+
+@app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+async def proxy(request: Request, path: str):
+    return await _proxy(request, path)

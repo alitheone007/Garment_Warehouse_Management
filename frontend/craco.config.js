@@ -61,6 +61,39 @@ let webpackConfig = {
 };
 
 webpackConfig.devServer = (devServerConfig) => {
+  // Compatibility shim: webpack-dev-server v5 dropped legacy v3 keys that
+  // react-scripts 5.0.1 still emits. Normalise them here.
+  const legacyBefore = devServerConfig.onBeforeSetupMiddleware;
+  const legacyAfter = devServerConfig.onAfterSetupMiddleware;
+  if (legacyBefore) delete devServerConfig.onBeforeSetupMiddleware;
+  if (legacyAfter) delete devServerConfig.onAfterSetupMiddleware;
+  if (legacyBefore || legacyAfter) {
+    const prevSetup = devServerConfig.setupMiddlewares;
+    devServerConfig.setupMiddlewares = (middlewares, devServer) => {
+      if (legacyBefore) legacyBefore(devServer);
+      const next = prevSetup ? prevSetup(middlewares, devServer) : middlewares;
+      if (legacyAfter) legacyAfter(devServer);
+      return next;
+    };
+  }
+
+  // https → server (object form)
+  if ('https' in devServerConfig) {
+    const httpsVal = devServerConfig.https;
+    delete devServerConfig.https;
+    if (httpsVal === true) devServerConfig.server = 'https';
+    else if (httpsVal && typeof httpsVal === 'object') {
+      devServerConfig.server = { type: 'https', options: httpsVal };
+    }
+  }
+
+  // Drop other deprecated keys that crash WDS5
+  for (const k of ['public', 'sockHost', 'sockPath', 'sockPort', 'transportMode', 'inline']) {
+    if (k in devServerConfig) delete devServerConfig[k];
+  }
+
+  devServerConfig.allowedHosts = 'all';
+
   // Add health check endpoints if enabled
   if (config.enableHealthCheck && setupHealthEndpoints && healthPluginInstance) {
     const originalSetupMiddlewares = devServerConfig.setupMiddlewares;
