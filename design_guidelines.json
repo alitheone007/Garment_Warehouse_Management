@@ -1,0 +1,162 @@
+{
+  "theme": "light",
+  "archetype": "Archetype 4 (Swiss & High-Contrast)",
+  "vibe": "Clean, functional, grounded, professional (Linear/Stripe-inspired)",
+  "domain": "Enterprise SaaS / Inventory Dashboard",
+  "design_principles": [
+    "Clarity over decoration: Emphasize data visibility for warehouse operators and cashiers.",
+    "Tactical Minimalism: Use high contrast monochrome blocks for structure and vibrant accents only for alerts and statuses.",
+    "Grid Transparency: Expose borders to create distinct zones for dense information.",
+    "No AI-slop: Strictly avoid generic purple/teal gradients and soft oversized shadows."
+  ],
+  "colors": {
+    "background": {
+      "app": "bg-zinc-50",
+      "surface": "bg-white",
+      "sidebar": "bg-zinc-950",
+      "sidebar_hover": "bg-zinc-900"
+    },
+    "text": {
+      "primary": "text-zinc-950",
+      "secondary": "text-zinc-500",
+      "tertiary": "text-zinc-400",
+      "sidebar_primary": "text-zinc-100",
+      "sidebar_secondary": "text-zinc-400",
+      "accent": "text-indigo-600"
+    },
+    "border": {
+      "default": "border-zinc-200",
+      "focus": "border-zinc-950",
+      "sidebar": "border-zinc-800"
+    },
+    "primary": {
+      "default": "bg-zinc-950",
+      "hover": "bg-zinc-800",
+      "text": "text-white"
+    },
+    "status": {
+      "draft": "bg-zinc-100 text-zinc-700 border-zinc-200",
+      "requested": "bg-blue-50 text-blue-700 border-blue-200",
+      "approved": "bg-indigo-50 text-indigo-700 border-indigo-200",
+      "in_transit": "bg-amber-50 text-amber-700 border-amber-200",
+      "received": "bg-emerald-50 text-emerald-700 border-emerald-200",
+      "cancelled": "bg-red-50 text-red-700 border-red-200",
+      "low_stock": "bg-rose-50 text-rose-700 border-rose-200"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "'Outfit', sans-serif",
+      "body": "'IBM Plex Sans', sans-serif",
+      "mono": "'JetBrains Mono', monospace"
+    },
+    "hierarchy": {
+      "h1": "text-3xl font-semibold tracking-tight text-zinc-950",
+      "h2": "text-xl font-medium tracking-tight text-zinc-900",
+      "h3": "text-lg font-medium text-zinc-900",
+      "body": "text-sm text-zinc-600 leading-relaxed",
+      "label": "text-xs font-semibold uppercase tracking-wider text-zinc-500",
+      "metric": "text-4xl font-semibold tracking-tighter text-zinc-950"
+    }
+  },
+  "spacing_and_layout": {
+    "container": "max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8",
+    "dashboard_grid": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6",
+    "card_padding": "p-6",
+    "table_padding": "p-4",
+    "borders": "border border-zinc-200 rounded-md",
+    "shadows": "shadow-sm shadow-zinc-200/50"
+  },
+  "components": {
+    "kpi_card": {
+      "style": "bg-white border border-zinc-200 rounded-md p-6 flex flex-col gap-2 relative overflow-hidden",
+      "interaction": "hover:border-zinc-300 transition-colors duration-200"
+    },
+    "table": {
+      "style": "w-full text-sm text-left text-zinc-600",
+      "header": "text-xs font-semibold uppercase tracking-wider text-zinc-500 bg-zinc-50/50 border-y border-zinc-200 p-3",
+      "row": "border-b border-zinc-100 hover:bg-zinc-50/50 transition-colors",
+      "cell": "p-3 align-middle"
+    },
+    "sidebar": {
+      "style": "w-64 h-screen bg-zinc-950 flex flex-col border-r border-zinc-900 text-zinc-300",
+      "item": "flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-md mx-2",
+      "item_active": "bg-zinc-800 text-white",
+      "item_hover": "hover:bg-zinc-800 hover:text-white transition-colors"
+    },
+    "pos_register": {
+      "layout": "grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-80px)]",
+      "catalog_area": "lg:col-span-2 border border-zinc-200 rounded-md bg-zinc-50 p-6 overflow-y-auto",
+      "cart_area": "border border-zinc-200 rounded-md bg-white p-6 flex flex-col"
+    },
+    "buttons": {
+      "primary": "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 disabled:pointer-events-none disabled:opacity-50 bg-zinc-950 text-white hover:bg-zinc-800 h-10 px-4 py-2",
+      "secondary": "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 disabled:pointer-events-none disabled:opacity-50 bg-white text-zinc-950 border border-zinc-200 hover:bg-zinc-100 h-10 px-4 py-2",
+      "destructive": "bg-red-600 text-white hover:bg-red-700 h-10 px-4 py-2 rounded-md font-medium text-sm transition-colors"
+    }
+  },
+  "motion_and_interactions": {
+    "page_transition": {
+      "initial": "{ opacity: 0, y: 10 }",
+      "animate": "{ opacity: 1, y: 0 }",
+      "exit": "{ opacity: 0, y: -10 }",
+      "transition": "{ duration: 0.2, ease: 'easeOut' }"
+    },
+    "hover": "All interactive elements must have a subtle background or border color shift.",
+    "loading": "Use pulse skeletons for tables and KPI cards (bg-zinc-200 animate-pulse rounded-md)."
+  },
+  "charts": {
+    "library": "Recharts",
+    "style": "Minimalist. Remove cartesian grid lines or make them extremely faint (stroke-zinc-100).",
+    "colors": [
+      "#18181b", 
+      "#52525b", 
+      "#a1a1aa", 
+      "#4f46e5", 
+      "#10b981"
+    ]
+  },
+  "testing": {
+    "rules": "All interactive and key informational elements MUST include a data-testid attribute. Format: kebab-case, role-based. e.g., data-testid='pos-add-to-cart-button', data-testid='transfer-status-badge'."
+  },
+  "assets": {
+    "icons": "lucide-react (Standard line weight, size 18px for body, 20px for sidebar)",
+    "images": [
+      {
+        "category": "Products / Folded T-Shirts",
+        "description": "Assorted color folded shirts on wooden panel",
+        "url": "https://images.unsplash.com/photo-1562157873-818bc0726f68?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwxfHxmb2xkZWQlMjB0LXNoaXJ0c3xlbnwwfHx8fDE3ODE5NjMwMTZ8MA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "category": "Products / T-Shirts",
+        "description": "White crew-neck shirt",
+        "url": "https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwyfHxmb2xkZWQlMjB0LXNoaXJ0c3xlbnwwfHx8fDE3ODE5NjMwMTZ8MA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "category": "Products / T-Shirts",
+        "description": "Black and white shirts",
+        "url": "https://images.unsplash.com/photo-1693443687750-611ad77f3aba?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwzfHxmb2xkZWQlMjB0LXNoaXJ0c3xlbnwwfHx8fDE3ODE5NjMwMTZ8MA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "category": "Stores / Store Interior",
+        "description": "Modern clothing boutique interior",
+        "url": "https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzl8MHwxfHNlYXJjaHwzfHxmYXNoaW9uJTIwcmV0YWlsJTIwc3RvcmUlMjBpbnRlcmlvcnxlbnwwfHx8fDE3ODE5NjMwMTZ8MA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "category": "Warehouse / Storage",
+        "description": "Large modern warehouse with racks",
+        "url": "https://images.pexels.com/photos/4487363/pexels-photo-4487363.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Use Tailwind CSS with pure Javascript (.jsx/.js files).",
+    "Implement the 'Swiss & High-Contrast' archetype: mostly black-on-white text, with 1px border-zinc-200 for separation. Avoid massive drop-shadows; rely on borders.",
+    "Use 'Outfit' for all headings and 'IBM Plex Sans' for body text. Enforce tracking-tight on headers.",
+    "Ensure all buttons, form fields, table rows, and interactive elements include the data-testid attribute.",
+    "Incorporate Shadcn/UI for foundational components (tables, dialogs, forms), but customize their styles to match this crisp, sharp aesthetic.",
+    "Use Framer Motion to add subtle page transitions as specified in the motion_and_interactions section.",
+    "Stock transfer status badges must map strictly to the colors defined in colors.status.",
+    "Use lucide-react for all icons, keeping a consistent size to match text hierarchy."
+  ]
+}
