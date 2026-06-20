@@ -57,14 +57,14 @@ export default function Dashboard() {
           <Kpi slug="inventory-value" label="Inventory Value" value={inr(data.inventoryValue)} sub="Warehouse cost basis" icon={Banknote} delay={0.0} />
           <Kpi slug="low-stock" label="Low Stock" value={data.lowStock} sub="Below reorder level" icon={AlertTriangle} delay={0.05} />
           <Kpi slug="pending-transfers" label="Pending Transfers" value={data.pendingTransfers} sub="Awaiting receipt" icon={Truck} delay={0.1} />
-          <Kpi slug="today-sales" label="Today's Sales" value={inr(data.todaySales.revenue)} sub={`${data.todaySales.count} transactions`} icon={Receipt} delay={0.15} />
+          <Kpi slug="todays-sales" label="Today's Sales" value={inr(data.todaySales.revenue)} sub={`${data.todaySales.count} transactions`} icon={Receipt} delay={0.15} />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-          <Kpi slug="products" label="Active Products" value={data.counts.products} icon={Package} delay={0.0} />
-          <Kpi slug="stores" label="Active Stores" value={data.counts.stores} icon={Store} delay={0.05} />
+          <Kpi slug="active-products" label="Active Products" value={data.counts.products} icon={Package} delay={0.0} />
+          <Kpi slug="active-stores" label="Active Stores" value={data.counts.stores} icon={Store} delay={0.05} />
           <Kpi slug="suppliers" label="Suppliers" value={data.counts.suppliers} icon={Truck} delay={0.1} />
-          <Kpi slug="purchases-month" label="Purchases (MTD)" value={inr(data.purchasesThisMonth.total)} sub={`${data.purchasesThisMonth.count} POs`} icon={ShoppingBag} delay={0.15} />
+          <Kpi slug="purchases-mtd" label="Purchases (MTD)" value={inr(data.purchasesThisMonth.total)} sub={`${data.purchasesThisMonth.count} POs`} icon={ShoppingBag} delay={0.15} />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
